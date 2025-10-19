@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LiveStock</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LiveStock</h1>
+            <p>Real-Time Inventory Lookup</p>
+        </header>
+        
+        <main>
+            <div class="search-box">
+                <input type="text" id="sku-input" placeholder="Enter SKU or Product Name">
+                <button id="search-btn">Search</button>
+            </div>
+            
+            <div id="results-container">
+                </div>
+        </main>
+    </div>
+    <script>
+        // Get references to the HTML elements we need to interact with
+        const searchBtn = document.getElementById('search-btn');
+        const skuInput = document.getElementById('sku-input');
+        const resultsContainer = document.getElementById('results-container');
+
+        // This function will be called when the search button is clicked
+        const handleSearch = async () => {
+            const sku = skuInput.value.trim(); // Get the text from the input box
+            if (!sku) {
+                resultsContainer.innerHTML = '<p>Please enter a SKU to search.</p>';
+                return;
+            }
+
+            resultsContainer.innerHTML = '<p>Searching...</p>'; // Show a loading message
+
+            try {
+                // Use the Fetch API to send the SKU to our server
+                const response = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ sku: sku }), // Send the SKU in JSON format
+                });
+
+                const data = await response.json(); // Read the JSON response from the server
+
+                // Display the results in a nicely formatted way
+                resultsContainer.innerHTML = `
+                    <h3>${data.productName}</h3>
+                    <p><strong>Quantity:</strong> ${data.quantity}</p>
+                    <p><strong>Price:</strong> $${data.price}</p>
+                    <p><strong>Last Stocked:</strong> ${data.lastStockDate}</p>
+                `;
+
+            } catch (error) {
+                console.error('Search failed:', error);
+                resultsContainer.innerHTML = '<p>Error: Could not retrieve data.</p>';
+            }
+        };
+
+        // Tell the browser to run our handleSearch function when the button is clicked
+        searchBtn.addEventListener('click', handleSearch);
+
+    </script>
+</body>
+</html>
