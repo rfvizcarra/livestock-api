@@ -7,7 +7,7 @@ app.use(express.static('public'));
 app.use(express.json());
 
 // IMPORTANT: Replace this with the local IP address of Laptop A (the one with Python/SQL)
-const AGENT_API_URL = 'http://10.0.0.148:5000/get-inventory';
+const AGENT_API_URL = 'https://cartographical-verrucose-elinor.ngrok-free.dev/get-inventory';
 
 // This endpoint now forwards the search request to the Python agent
 app.post('/api/search', async (req, res) => {
